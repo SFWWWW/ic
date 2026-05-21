@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intercultural Communication Monopoly</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #18bc9c;
+            --accent-color: #e74c3c;
+            --bg-color: #ecf0f1;
+            --board-bg: #fff;
+            --text-dark: #34495e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1300px;
+            width: 100%;
+            align-items: flex-start;
+        }
+
+        /* Left Column: Board + Explanation */
+        .board-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Board Styles */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            width: 680px;
+            height: 680px;
+            background-color: #bdc3c7;
+            border: 4px solid var(--primary-color);
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            gap: 2px;
+        }
+
+        .cell {
+            background-color: var(--board-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.8em;
+            position: relative;
+        }
+
+        .cell-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            pointer-events: none;
+            word-break: break-word;
+        }
+
+        .cell-effect {
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+
+        .cell.corner {
+            background-color: #f1c40f;
+            color: var(--primary-color);
+        }
+
+        /* Grid Placement */
+        #cell-0 { grid-area: 1 / 1 / 2 / 2; }
+        #cell-1 { grid-area: 1 / 2 / 2 / 3; }
+        #cell-2 { grid-area: 1 / 3 / 2 / 4; }
+        #cell-3 { grid-area: 1 / 4 / 2 / 5; }
+        #cell-4 { grid-area: 1 / 5 / 2 / 6; }
+        #cell-5 { grid-area: 2 / 5 / 3 / 6; }
+        #cell-6 { grid-area: 3 / 5 / 4 / 6; }
+        #cell-7 { grid-area: 4 / 5 / 5 / 6; }
+        #cell-8 { grid-area: 5 / 5 / 6 / 6; }
+        #cell-9 { grid-area: 5 / 4 / 6 / 5; }
+        #cell-10 { grid-area: 5 / 3 / 6 / 4; }
+        #cell-11 { grid-area: 5 / 2 / 6 / 3; }
+        #cell-12 { grid-area: 5 / 1 / 6 / 2; }
+        #cell-13 { grid-area: 4 / 1 / 5 / 2; }
+        #cell-14 { grid-area: 3 / 1 / 4 / 2; }
+        #cell-15 { grid-area: 2 / 1 / 3 / 2; }
+
+        .cell.center {
+            grid-area: 2 / 2 / 5 / 5;
+            background-color: rgba(24, 188, 156, 0.05);
+            font-size: 1.2em;
+            color: var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Token Container */
+        .token-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            justify-content: center;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .player-token {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        /* Explanation Panel (Below Board) */
+        .explanation-panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary-color);
+            min-height: 100px;
+        }
+
+        .explanation-panel h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #cell-explanation-text {
+            color: var(--text-dark);
+            line-height: 1.5;
+            font-size: 1.05em;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        /* Dice Area */
+        .dice-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border: 2px dashed #bdc3c7;
+        }
+
+        #dice-btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(231, 76, 60, 0.3);
+            transition: transform 0.1s;
+        }
+
+        #dice-btn:active { transform: translateY(2px); }
+        #dice-btn:disabled { background-color: #95a5a6; cursor: not-allowed; box-shadow: none; }
+
+        #dice-result {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+            width: 40px;
+            text-align: center;
+        }
+
+        .turn-indicator {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        /* Player Scoreboard */
+        .player-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+            border-left: 5px solid transparent;
+            transition: background-color 0.3s;
+        }
+
+        .player-row.active {
+            background-color: rgba(24, 188, 156, 0.1);
+        }
+
+        .player-color-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-remove {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .btn-remove:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .add-player-area {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-player-area input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .add-player-area button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        .event-log {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #fdfefe;
+            border-left: 4px solid var(--secondary-color);
+            font-size: 0.9em;
+            height: 120px;
+            overflow-y: auto;
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Intercultural Communication Monopoly</h1>
+
+    <div class="game-container">
+        <div class="board-column">
+            <div class="board">
+                <div id="cell-0" class="cell corner">
+                    <div class="cell-title" style="font-size: 0.9em;">START<br>Reflect Zone B</div>
+                    <div class="cell-effect">Trigger Discussion</div>
+                    <div class="token-container"></div>
+                </div>
+                <div id="cell-1" class="cell"><div class="cell-title">Language Barrier</div><div class="cell-effect">Empathy -2</div><div class="token-container"></div></div>
+                <div id="cell-2" class="cell"><div class="cell-title">Seeking Similarity</div><div class="cell-effect">Und. +5</div><div class="token-container"></div></div>
+                <div id="cell-3" class="cell"><div class="cell-title">Stranger Anxiety</div><div class="cell-effect">Empathy -3</div><div class="token-container"></div></div>
+                
+                <div id="cell-4" class="cell corner"><div class="cell-title">Reflection Zone A</div><div class="cell-effect">Trigger Discussion</div><div class="token-container"></div></div>
+                <div id="cell-5" class="cell"><div class="cell-title">Self-Disclosure Difference</div><div class="cell-effect">Und. +5</div><div class="token-container"></div></div>
+                <div id="cell-6" class="cell"><div class="cell-title">Privilege & Blind Spots</div><div class="cell-effect">Empathy -5</div><div class="token-container"></div></div>
+                <div id="cell-7" class="cell"><div class="cell-title">Exploratory Interaction</div><div class="cell-effect">Und. +10</div><div class="token-container"></div></div>
+                
+                <div id="cell-8" class="cell corner"><div class="cell-title">Reflection Zone C</div><div class="cell-effect">Trigger Discussion</div><div class="token-container"></div></div>
+                <div id="cell-9" class="cell"><div class="cell-title">Become an Intercultural Ally</div><div class="cell-effect">Und. +15, Emp. +5</div><div class="token-container"></div></div>
+                <div id="cell-10" class="cell"><div class="cell-title">Coping with Stereotypes</div><div class="cell-effect">Empathy -5</div><div class="token-container"></div></div>
+                <div id="cell-11" class="cell"><div class="cell-title">Intercultural Romantic Zone</div><div class="cell-effect">Und. +10</div><div class="token-container"></div></div>
+                
+                <div id="cell-12" class="cell corner"><div class="cell-title">Reflection Zone D</div><div class="cell-effect">Trigger Discussion</div><div class="token-container"></div></div>
+                <div id="cell-13" class="cell"><div class="cell-title">Collectivism vs. Individualism</div><div class="cell-effect">Und. +5</div><div class="token-container"></div></div>
+                <div id="cell-14" class="cell"><div class="cell-title">Time Orientation Difference</div><div class="cell-effect">Und. +5</div><div class="token-container"></div></div>
+                <div id="cell-15" class="cell"><div class="cell-title">Power Distance Test</div><div class="cell-effect">Empathy -2</div><div class="token-container"></div></div>
+
+                <div class="cell center">
+                    <h2>Relationship Development Journey</h2>
+                    <p>Goal: Reach 40 Understanding Points First</p>
+                </div>
+            </div>
+
+            <div class="explanation-panel">
+                <h3 id="cell-explanation-title">📖 Cell Theory & Explanation</h3>
+                <div id="cell-explanation-text">
+                    <em>Roll the dice and land on a cell to reveal the academic theory behind it.</em>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            
+            <div class="panel">
+                <h3>Action Console</h3>
+                <div class="turn-indicator" id="turn-indicator">Current Turn: Ready to start</div>
+                
+                <div class="dice-area">
+                    <button id="dice-btn" onclick="rollDice()">🎲 Roll Dice</button>
+                    <div id="dice-result">-</div>
+                </div>
+
+                <div class="event-log" id="event-log">
+                    Game initialized. Waiting for the first player to roll.
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Player Status Board (2-6 Players)</h3>
+                <div id="playerList"></div>
+                
+                <div class="add-player-area">
+                    <input type="text" id="newPlayerName" placeholder=" " maxlength="15">
+                    <button onclick="addPlayer()">Add Player</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cell Data
+        const cellData = [
+            { id: 0, name: "START / Reflection Zone B", type: "reflection", emp: 0, und: 0, desc: "Please discuss a case that happened to you related to the previous three cells." },
+            { id: 1, name: "Language Barrier", type: "event", emp: -2, und: 0, desc: "Language differences can make initial encounters difficult and anxiety-producing." },
+            { id: 2, name: "Seeking Similarity", type: "event", emp: 0, und: 5, desc: "The tendency to seek similarity in friendship formation is a common starting point to reduce uncertainty." },
+            { id: 3, name: "Stranger Anxiety", type: "event", emp: -3, und: 0, desc: "Discomfort regarding the unfamiliar and ambiguity about what is expected can lead to confusion and mistrust." },
+            { id: 4, name: "Reflection Zone A", type: "reflection", emp: 0, und: 0, desc: "Please discuss a case that happened to you related to the previous three cells." },
+            { id: 5, name: "Self-Disclosure Difference", type: "event", emp: 0, und: 5, desc: "Cultures vary in what personal information is considered superficial versus private, and how quickly it is shared." },
+            { id: 6, name: "Privilege & Blind Spots", type: "event", emp: -5, und: 0, desc: "Lack of recognition of one's privilege (e.g., White, male, heterosexual) can be a major source of tension in intercultural friendships." },
+            { id: 7, name: "Exploratory Interaction", type: "event", emp: 0, und: 10, desc: "The second phase of relationship development, moving toward greater sharing of information, support, and connection." },
+            { id: 8, name: "Reflection Zone C", type: "reflection", emp: 0, und: 0, desc: "Please discuss a case that happened to you related to the previous three cells." },
+            { id: 9, name: "Become an Intercultural Ally", type: "event", emp: 5, und: 15, desc: "An ally works across borders of nationality, culture, race, or gender to support and collaborate with others in challenging inequity." },
+            { id: 10, name: "Coping with Stereotypes", type: "event", emp: -5, und: 0, desc: "In the coping stage, couples must develop strategies to manage challenges and protect themselves from negative societal attitudes." },
+            { id: 11, name: "Intercultural Romantic Zone", type: "event", emp: 0, und: 10, desc: "Navigating intimate relationships across racial or cultural lines, which involves 'racework' and managing visibility in society." },
+            { id: 12, name: "Reflection Zone D", type: "reflection", emp: 0, und: 0, desc: "Please discuss a case that happened to you related to the previous three cells." },
+            { id: 13, name: "Collectivism vs. Individualism", type: "event", emp: 0, und: 5, desc: "A cultural dimension comparing the focus on an individual's interests versus the needs, interests, and goals of the group." },
+            { id: 14, name: "Time Orientation Difference", type: "event", emp: 0, und: 5, desc: "A cultural dimension addressing how cultures view time, such as long-term orientation valuing persistence and status." },
+            { id: 15, name: "Power Distance Test", type: "event", emp: -2, und: 0, desc: "A cultural dimension measuring the tendency to accept unequal distribution of power within organizations or society." }
+        ];
+
+        const colorPalette = ["#e74c3c", "#3498db", "#9b59b6", "#e67e22", "#2ecc71", "#34495e"];
+        
+        let players = [
+            { id: 1, name: "Player 1", pos: 0, empathy: 20, understanding: 0, color: colorPalette[0] },
+            { id: 2, name: "Player 2", pos: 0, empathy: 20, understanding: 0, color: colorPalette[1] }
+        ];
+
+        let currentPlayerIndex = 0;
+        let isAnimating = false;
+        let nextPlayerId = 3;
+
+        function initGame() {
+            renderPlayers();
+            updateBoardTokens();
+            updateTurnIndicator();
+        }
+
+        function addPlayer() {
+            if (players.length >= 6) {
+                alert("Maximum 6 players supported!");
+                return;
+            }
+            
+            const nameInput = document.getElementById('newPlayerName');
+            let newName = nameInput.value.trim();
+            if (!newName) newName = `Player ${nextPlayerId}`;
+            
+            const usedColors = players.map(p => p.color);
+            const availableColor = colorPalette.find(c => !usedColors.includes(c)) || "#000";
+
+            players.push({
+                id: nextPlayerId++,
+                name: newName,
+                pos: 0,
+                empathy: 20,
+                understanding: 0,
+                color: availableColor
+            });
+            
+            nameInput.value = "";
+            logEvent(`🟢 Welcome to the game, <strong>${newName}</strong>!`);
+            renderPlayers();
+            updateBoardTokens();
+        }
+
+        function removePlayer(indexToRemove) {
+            if (players.length <= 2) {
+                alert("The game requires at least 2 players!");
+                return;
+            }
+
+            const removedName = players[indexToRemove].name;
+            players.splice(indexToRemove, 1);
+
+            if (currentPlayerIndex >= players.length) {
+                currentPlayerIndex = 0;
+            } else if (indexToRemove < currentPlayerIndex) {
+                currentPlayerIndex--;
+            }
+
+            logEvent(`🔴 <strong>${removedName}</strong> left the game.`);
+            renderPlayers();
+            updateBoardTokens();
+            updateTurnIndicator();
+        }
+
+        function rollDice() {
+            if (isAnimating || players.length === 0) return;
+            isAnimating = true;
+            document.getElementById('dice-btn').disabled = true;
+
+            let rollInterval = setInterval(() => {
+                document.getElementById('dice-result').innerText = Math.floor(Math.random() * 6) + 1;
+            }, 50);
+
+            setTimeout(() => {
+                clearInterval(rollInterval);
+                const finalRoll = Math.floor(Math.random() * 6) + 1;
+                document.getElementById('dice-result').innerText = finalRoll;
+                movePlayer(finalRoll);
+            }, 600);
+        }
+
+        function movePlayer(steps) {
+            let player = players[currentPlayerIndex];
+            player.pos = (player.pos + steps) % 16;
+            
+            updateBoardTokens(); 
+
+            let cellInfo = cellData[player.pos];
+            let logMsg = `<strong style="color:${player.color}">${player.name}</strong> moved ${steps} steps and landed on 【${cellInfo.name}】.`;
+            
+            // Update the Explanation Panel dynamically
+            document.getElementById('cell-explanation-title').innerHTML = `📖 ${cellInfo.name}`;
+            document.getElementById('cell-explanation-text').innerHTML = cellInfo.desc;
+            
+            if (cellInfo.type === 'event') {
+                player.empathy += cellInfo.emp;
+                player.understanding += cellInfo.und;
+                if(player.empathy < 0) player.empathy = 0;
+
+                let scoreChange = "";
+                if (cellInfo.emp !== 0) scoreChange += `Empathy ${cellInfo.emp > 0 ? '+'+cellInfo.emp : cellInfo.emp}. `;
+                if (cellInfo.und !== 0) scoreChange += `Understanding ${cellInfo.und > 0 ? '+'+cellInfo.und : cellInfo.und}.`;
+                logMsg += `<br><span style="color:var(--secondary-color); font-size:0.9em;">Result: ${scoreChange}</span>`;
+            } else if (cellInfo.type === 'reflection') {
+                logMsg += `<br><span style="color:var(--accent-color); font-weight:bold;">Discussion triggered!</span>`;
+            }
+
+            logEvent(logMsg);
+            renderPlayers();
+
+            if (player.understanding >= 40) {
+                setTimeout(() => alert(`🎉 Congratulations! ${player.name} reached 40 Understanding Points and won the game!`), 300);
+                return;
+            }
+
+            setTimeout(() => {
+                currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+                updateTurnIndicator();
+                document.getElementById('dice-btn').disabled = false;
+                isAnimating = false;
+            }, 1000);
+        }
+
+        function updateBoardTokens() {
+            for(let i = 0; i < 16; i++) {
+                document.getElementById(`cell-${i}`).querySelector('.token-container').innerHTML = '';
+            }
+            players.forEach(p => {
+                const cell = document.getElementById(`cell-${p.pos}`).querySelector('.token-container');
+                const token = document.createElement('div');
+                token.className = 'player-token';
+                token.style.backgroundColor = p.color;
+                token.title = p.name;
+                cell.appendChild(token);
+            });
+        }
+
+        function renderPlayers() {
+            const list = document.getElementById('playerList');
+            list.innerHTML = '';
+            
+            const canRemove = players.length > 2;
+
+            players.forEach((player, index) => {
+                const row = document.createElement('div');
+                row.className = `player-row ${index === currentPlayerIndex ? 'active' : ''}`;
+                row.style.borderLeftColor = player.color;
+                
+                row.innerHTML = `
+                    <div style="flex:1;">
+                        <span class="player-color-dot" style="background-color:${player.color}"></span>
+                        <strong>${player.name}</strong>
+                    </div>
+                    <div style="flex:1.2; text-align:right;">
+                        <span style="margin-right:15px; font-size:0.9em;">Empathy: <strong>${player.empathy}</strong></span>
+                        <span style="font-size:0.9em;">Understanding: <strong>${player.understanding}/40</strong></span>
+                    </div>
+                    <div class="player-controls" style="margin-left: 15px;">
+                        <button class="btn-remove" onclick="removePlayer(${index})" ${!canRemove ? 'disabled' : ''}>Remove</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function updateTurnIndicator() {
+            if (players.length === 0) return;
+            const indicator = document.getElementById('turn-indicator');
+            indicator.innerText = `Current Turn: ${players[currentPlayerIndex].name}`;
+            indicator.style.color = players[currentPlayerIndex].color;
+            renderPlayers();
+        }
+
+        function logEvent(msg) {
+            const logBox = document.getElementById('event-log');
+            const entry = document.createElement('div');
+            entry.style.marginBottom = '8px';
+            entry.innerHTML = msg;
+            logBox.appendChild(entry);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
